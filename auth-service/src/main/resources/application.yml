@@ -1,0 +1,17 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: auth-service
+
+auth:
+  # All endpoints/secrets come from the environment; nothing is hardcoded.
+  jwk-set-uri: ${AUTH_JWK_SET_URI:}
+  jwt-issuer: ${AUTH_JWT_ISSUER:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
