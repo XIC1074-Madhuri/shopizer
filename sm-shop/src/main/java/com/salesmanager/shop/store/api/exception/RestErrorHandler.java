@@ -38,6 +38,21 @@ public class RestErrorHandler {
 
 
     /**
+     * US-004-ac-1: complete profile failure. Only a high-level message is returned;
+     * details stay in the server log.
+     */
+    @RequestMapping(produces = "application/json")
+    @ExceptionHandler(ProfileUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public @ResponseBody ErrorEntity handleProfileUnavailable(ProfileUnavailableException exception) {
+        log.error("Profile fetch failed", exception);
+        ErrorEntity errorEntity = new ErrorEntity();
+        errorEntity.setErrorCode(ProfileUnavailableException.ERROR_CODE);
+        errorEntity.setMessage(ProfileUnavailableException.PUBLIC_MESSAGE);
+        return errorEntity;
+    }
+
+    /**
      * Generic exception serviceException handler
      */
     @RequestMapping(produces = "application/json")

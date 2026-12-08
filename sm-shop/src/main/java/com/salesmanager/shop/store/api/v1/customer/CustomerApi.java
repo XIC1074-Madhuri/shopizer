@@ -30,6 +30,7 @@ import com.salesmanager.shop.constants.Constants;
 import com.salesmanager.shop.model.customer.PersistableCustomer;
 import com.salesmanager.shop.model.customer.ReadableCustomer;
 import com.salesmanager.shop.populator.customer.ReadableCustomerList;
+import com.salesmanager.shop.store.api.exception.ProfileUnavailableException;
 import com.salesmanager.shop.store.api.exception.ResourceNotFoundException;
 import com.salesmanager.shop.store.api.exception.ServiceRuntimeException;
 import com.salesmanager.shop.store.api.exception.UnauthorizedException;
@@ -153,7 +154,15 @@ public class CustomerApi {
 			HttpServletRequest request) {
 		Principal principal = request.getUserPrincipal();
 		String userName = principal.getName();
-		return customerFacade.getCustomerByNick(userName, merchantStore, language);
+		try {
+			return customerFacade.getCustomerByNick(userName, merchantStore, language);
+		} catch (ResourceNotFoundException | UnauthorizedException e) {
+			throw e;
+		} catch (RuntimeException e) {
+			// US-004-ac-1: complete failure -> sanitized 503, never partial/stale data
+			LOGGER.error("Profile fetch failed", e);
+			throw new ProfileUnavailableException(e);
+		}
 	}
 
 	@PatchMapping("/auth/customer/address")
